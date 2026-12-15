@@ -371,8 +371,8 @@ class OllamaService:
         model_names = [m.name for m in models]
 
         recommended = [
+            "qwen3.5:4b",
             "qwen3-coder:latest",
-            "qwen2.5-coder:3b",
             "codellama:7b",
             "deepseek-coder:6.7b",
             "llama3:8b",
