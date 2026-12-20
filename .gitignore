@@ -276,3 +276,14 @@ examples/quick-start/quick-start.yaml
 /.subactor/snapshots/
 .koru/
 .planfile/
+
+# Explicit first-bootstrap payload leaves
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.aider.conf.yml
+!/.cache
+!/.github/copilot-instructions.md
+!/.github/workflows/new-project-branch-hygiene.yml
+!/.github/workflows/new-project-governance.yml
