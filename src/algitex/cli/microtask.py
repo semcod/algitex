@@ -20,11 +20,21 @@ console = Console()
 
 @command(help="Classify TODO items into atomic MicroTasks.")
 @argument("todo_path", default="TODO.md")
+@option("--todo", default=None, help="Path to TODO.md file.")
+@option("--tier", default=None, type=int, help="Filter tasks to a single tier.")
+@option("--model", default=None, help="Filter tasks by model hint.")
 def microtask_classify(
     todo_path: str,
+    todo: str | None = None,
+    tier: int | None = None,
+    model: str | None = None,
 ) -> None:
     """Classify TODO items into atomic MicroTasks."""
-    tasks = classify_todo_file(todo_path)
+    tasks = _filter_tasks(
+        classify_todo_file(todo if todo is not None else todo_path),
+        tier=tier,
+        model=model,
+    )
     if not tasks:
         console.print("[yellow]No open microtasks found.[/yellow]")
         return
@@ -35,16 +45,27 @@ def microtask_classify(
 
 @command(help="Show execution plan, tiers, and model hints.")
 @argument("todo_path", default="TODO.md")
+@option("--todo", default=None, help="Path to TODO.md file.")
+@option("--tier", default=None, type=int, help="Filter tasks to a single tier.")
+@option("--model", default=None, help="Filter tasks by model hint.")
 def microtask_plan(
     todo_path: str,
+    todo: str | None = None,
+    tier: int | None = None,
+    model: str | None = None,
 ) -> None:
     """Show execution plan, tiers, and model hints."""
-    tasks = classify_todo_file(todo_path)
+    selected = todo if todo is not None else todo_path
+    tasks = _filter_tasks(
+        classify_todo_file(selected),
+        tier=tier,
+        model=model,
+    )
     if not tasks:
         console.print("[yellow]No open microtasks found.[/yellow]")
         return
 
-    slicer = ContextSlicer(Path(todo_path).resolve().parent)
+    slicer = ContextSlicer(Path(selected).resolve().parent)
     for task in tasks:
         slicer.slice(task)
 
@@ -96,13 +117,20 @@ def microtask_run(
 
 
 def _filter_tasks(
-    tasks: list[MicroTask], *, algo_only: bool, tier: int | None
+    tasks: list[MicroTask],
+    *,
+    algo_only: bool = False,
+    tier: int | None = None,
+    model: str | None = None,
 ) -> list[MicroTask]:
+    filtered = list(tasks)
     if algo_only:
-        return [task for task in tasks if task.tier == 0]
-    if tier is not None:
-        return [task for task in tasks if task.tier == tier]
-    return tasks
+        filtered = [task for task in filtered if task.tier == 0]
+    elif tier is not None:
+        filtered = [task for task in filtered if task.tier == tier]
+    if model is not None:
+        filtered = [task for task in filtered if task.type.model_hint == model]
+    return filtered
 
 
 def _print_summary(tasks: list[MicroTask], *, title: str) -> None:

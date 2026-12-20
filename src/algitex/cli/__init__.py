@@ -6,13 +6,19 @@ Uses clickmd for markdown-enhanced CLI output.
 
 from __future__ import annotations
 
+import json
+
 import clickmd
 from clickmd import (
+    argument,
+    command,
+    option,
     render_md as markdown,
     group,
 )
 from rich.console import Console
 
+from algitex.apifit_nl import execute as execute_nl, preview as preview_nl, registry as apifit_registry
 from algitex.cli.core import init, analyze, plan, go, status, tools, ask, sync
 from algitex.cli.ticket import ticket_add, ticket_list, ticket_board
 from algitex.cli.algo import algo_discover, algo_extract, algo_rules, algo_report
@@ -167,6 +173,41 @@ app.add_command(metrics, name="metrics")
 app.add_command(benchmark, name="benchmark")
 app.add_command(dashboard, name="dashboard")
 
+@command(help="Emit the read-only ApiFit registry JSON.")
+def api_registry() -> None:
+    """Print the read-only ApiFit registry JSON."""
+    clickmd.echo(json.dumps(apifit_registry(), ensure_ascii=False, indent=2))
+
+
+@command(help="Preview or run a bounded PL/EN read/plan command.")
+@argument("prompt")
+@option("--path", default=None, help="Project directory.")
+@option("--todo", default=None, help="Path to TODO.md file.")
+@option("--status", default=None, help="Ticket status filter.")
+@option("--tier", default=None, type=int, help="Microtask tier filter (0-3).")
+@option("--model", default=None, help="Microtask model hint filter.")
+@option("--run", is_flag=True, help="Execute the matched read-only status/plan query.")
+def nl_command(
+    prompt: str,
+    path: str | None = None,
+    todo: str | None = None,
+    status: str | None = None,
+    tier: int | None = None,
+    model: str | None = None,
+    run: bool = False,
+) -> None:
+    """Preview an inert PL/EN command, or execute read-only queries with --run."""
+    try:
+        if run:
+            result = execute_nl(prompt, path=path, todo=todo, status=status, tier=tier, model=model)
+        else:
+            result = preview_nl(prompt, path=path, todo=todo, status=status, tier=tier, model=model)
+    except (ValueError, OSError) as exc:
+        clickmd.echo(json.dumps({"status": "blocked", "error": str(exc)}, ensure_ascii=False))
+        raise SystemExit(2) from exc
+    clickmd.echo(json.dumps(result, ensure_ascii=False, indent=2))
+
+
 # Register main commands
 app.add_command(init, name="init")
 app.add_command(analyze, name="analyze")
@@ -177,6 +218,8 @@ app.add_command(tools, name="tools")
 app.add_command(ask, name="ask")
 app.add_command(sync, name="sync")
 app.add_command(parallel, name="parallel")
+app.add_command(api_registry, name="api-registry")
+app.add_command(nl_command, name="nl")
 
 # Register ticket subcommands
 ticket.add_command(ticket_add, name="add")
@@ -263,6 +306,8 @@ __all__ = [
     "tools",
     "ask",
     "sync",
+    "api_registry",
+    "nl_command",
     "ticket_add",
     "ticket_list",
     "ticket_board",
