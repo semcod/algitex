@@ -24,12 +24,13 @@ def ticket_add(title: str, priority: str, type: str):
 
 
 @command()
+@option("--path", "-p", default=".", help="Project directory.")
 @option("--status", "-s")
-def ticket_list(status: Optional[str]) -> None:
+def ticket_list(path: str, status: Optional[str]) -> None:
     """List tickets."""
     from algitex.tools.tickets import Tickets
 
-    tickets = Tickets().list(status=status)
+    tickets = Tickets(path).list(status=status)
     if not tickets:
         console.print("No tickets.")
         return
@@ -45,11 +46,12 @@ def ticket_list(status: Optional[str]) -> None:
 
 
 @command()
-def ticket_board() -> None:
+@option("--path", "-p", default=".", help="Project directory.")
+def ticket_board(path: str) -> None:
     """Kanban board view."""
     from algitex.tools.tickets import Tickets
 
-    for col, tickets in Tickets().board().items():
+    for col, tickets in Tickets(path).board().items():
         if tickets:
             console.print(f"\n[bold]{col.upper()}[/] ({len(tickets)})")
             for t in tickets:

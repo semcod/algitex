@@ -1,0 +1,98 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Expose bounded AlgItEx microtask status and workflow planning in PL/EN via ApiFit",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/algitex/apifit_nl.py",
+    "src/algitex/cli.py",
+    "src/algitex/cli/__init__.py",
+    "src/algitex/cli/microtask.py",
+    "src/algitex/cli/ticket.py",
+    "tests/apifit/requirements.txt",
+    "tests/test_apifit_nl.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [
+    "python"
+  ],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "7f5bd94af09682d6f891c8a4d357c781486da42f",
+    "targetBranch": "main",
+    "outcome": "Expose bounded, read-only PL/EN project status, ticket status/board, and microtask classification/planning via ApiFit and AlgItEx CLI while keeping execution commands out of the read profile.",
+    "nonGoals": [
+      "Exposing microtask run, autofix, or workspace-mutating actions in the read-only ApiFit registry.",
+      "Modifying unrelated AlgItEx product pipelines, config, or existing preserved worktrees."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add a dedicated bounded NL/ApiFit module reusing existing Project, Tickets, classify_todo_file, ContextSlicer, and group_tasks_by_file without adding mandatory runtime dependencies.",
+      "components": [
+        {
+          "name": "apifit-nl-bridge",
+          "paths": [
+            "src/algitex/apifit_nl.py",
+            "src/algitex/cli.py",
+            "src/algitex/cli/__init__.py",
+            "src/algitex/cli/microtask.py",
+            "src/algitex/cli/ticket.py"
+          ]
+        },
+        {
+          "name": "apifit-nl-tests",
+          "paths": [
+            "tests/apifit/requirements.txt",
+            "tests/test_apifit_nl.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert pull request via independent protected publication."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONPATH=src:. pytest -q tests/test_apifit_nl.py tests/test_cli.py"
+        ],
+        "evidence": "All PL/EN preview, execute, CLI, and security negative tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Native governance check passes with 0 errors."
+      }
+    ]
+  }
+}
