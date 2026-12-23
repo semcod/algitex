@@ -1,0 +1,37 @@
+{
+  "schema": "wellmanifest.poa/v1",
+  "process_id": "semcod.algitex.verification",
+  "version": "1.0.0",
+  "description": "Deterministic verification and protected publication plan of action for semcod/algitex.",
+  "steps": [
+    {
+      "id": "governance-gate",
+      "action": "run_governance_check",
+      "command": "./project/governance-check.sh --actor ci",
+      "depends_on": []
+    },
+    {
+      "id": "standards-conformance",
+      "action": "run_wellman_check",
+      "command": "wellman check",
+      "depends_on": [
+        "governance-gate"
+      ]
+    },
+    {
+      "id": "unit-verification",
+      "action": "run_pytest",
+      "command": "PYTHONPATH=src pytest -q tests",
+      "depends_on": [
+        "standards-conformance"
+      ]
+    },
+    {
+      "id": "protected-publication",
+      "action": "request_independent_validation",
+      "depends_on": [
+        "unit-verification"
+      ]
+    }
+  ]
+}

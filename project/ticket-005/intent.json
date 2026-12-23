@@ -1,0 +1,87 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-005",
+  "summary": "chore(governance): add errors/README.md and .governance/poa.json (#22)",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-005/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/poa.json",
+    "errors/README.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "2047de2970b1cbc90133281d5a9e3d43e87b9b08",
+    "targetBranch": "main",
+    "outcome": "Add errors/README.md and .governance/poa.json to resolve GOV-LOGS-MISSING and GOV-POA-MISSING in wellman check.",
+    "nonGoals": [
+      "Runtime source code, pyproject.toml, or locked manifest changes."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add minimal governed errors/README.md and .governance/poa.json matching wellmanifest/logs and wellmanifest.poa/v1.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".governance/poa.json",
+            "errors/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-005 commit on main."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman check"
+        ],
+        "evidence": "Summary: 0 error(s), 5 warning(s) (GOV-LOGS-MISSING cleared)."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -m json.tool .governance/poa.json"
+        ],
+        "evidence": "Valid wellmanifest.poa/v1 JSON (GOV-POA-MISSING cleared)."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "GOV-PASS with 0 errors."
+      }
+    ]
+  }
+}
