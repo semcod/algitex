@@ -77,8 +77,8 @@ exclude = [
 ]
 
 [tool.wellmanifest]
-standard = "0.20.180"
-revision = "efcef82f2e32d8347ab738f8706d1364265af3c1"
+standard = "0.20.187"
+revision = "e7895913f0be893087defc5517ccdee5f36a7b0f"
 gate = "project/governance-check.sh"
 
 [tool.pytest.ini_options]
