@@ -1,0 +1,142 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "semcod-algitex",
+  "version": "1.0.0",
+  "repository": "https://github.com/semcod/algitex",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "classify_algitex_message",
+      "uri": "proc://semcod-algitex/classify-message/v1",
+      "description": "Classify a TODO message into category, tier, and reason using pattern dispatch.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algitex/todo/classify.py:classify_message",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "normalise_algitex_model_name",
+      "uri": "proc://semcod-algitex/normalise-model-name/v1",
+      "description": "Strip an ollama/ provider prefix from a user-facing model string.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algitex/todo/micro_utils.py:normalise_model_name",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "strip_algitex_code_fences",
+      "uri": "proc://semcod-algitex/strip-code-fences/v1",
+      "description": "Remove surrounding Markdown triple-backtick code fences from text if present.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algitex/todo/micro_utils.py:strip_code_fences",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "sanitize_algitex_constant_name",
+      "uri": "proc://semcod-algitex/sanitize-constant-name/v1",
+      "description": "Convert model output into a safe UPPER_SNAKE constant identifier or MAGIC_<number> fallback.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algitex/todo/micro_utils.py:sanitize_constant_name",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "number"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "validate_algitex_python",
+      "uri": "proc://semcod-algitex/validate-python/v1",
+      "description": "Check whether a Python source string parses without SyntaxError.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algitex/todo/micro_utils.py:validate_python",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "extract_algitex_first_int",
+      "uri": "proc://semcod-algitex/extract-first-int/v1",
+      "description": "Extract the first decimal integer token from free text or return null.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algitex/todo/micro_utils.py:extract_first_int",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
