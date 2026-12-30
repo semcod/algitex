@@ -149,3 +149,58 @@ class TestDockuriManifest(unittest.TestCase):
         first_int = callables["extract_algitex_first_int"]
         self.assertEqual(first_int("line 42 col 7"), 42)
         self.assertIsNone(first_int("no digits"))
+
+    def test_all_six_output_schemas_are_closed_and_match_live_outputs(self) -> None:
+        if str(SRC_DIR) not in sys.path:
+            sys.path.insert(0, str(SRC_DIR))
+
+        from dataclasses import asdict
+
+        manifest = _load_manifest()
+        by_id = {str(op["id"]): op for op in manifest["operations"]}
+        self.assertEqual(set(by_id.keys()), EXPECTED_OPERATION_IDS)
+        for op_id, op in by_id.items():
+            self.assertIn("outputSchema", op, f"missing outputSchema for {op_id}")
+            self.assertIsInstance(op["outputSchema"], dict)
+
+        callables: dict[str, Callable[..., Any]] = {
+            op_id: _resolve_runtime_ref(str(op["runtimeRef"]))
+            for op_id, op in by_id.items()
+        }
+
+        cls_schema = by_id["classify_algitex_message"]["outputSchema"]
+        expected_fields = {"category", "tier", "reason", "number"}
+        self.assertEqual(cls_schema.get("type"), "object")
+        self.assertIs(cls_schema.get("additionalProperties"), False)
+        self.assertEqual(set(cls_schema["required"]), expected_fields)
+        self.assertEqual(set(cls_schema["properties"]), expected_fields)
+        triage_dict = asdict(callables["classify_algitex_message"]("magic number 404"))
+        self.assertEqual(set(triage_dict.keys()), expected_fields)
+        for key in ("category", "tier", "reason"):
+            self.assertIsInstance(triage_dict[key], str)
+            self.assertGreaterEqual(len(triage_dict[key]), 1)
+        self.assertTrue(triage_dict["number"] is None or isinstance(triage_dict["number"], int))
+        tampered = dict(triage_dict)
+        tampered["unexpectedField"] = True
+        self.assertNotEqual(set(tampered.keys()), set(cls_schema["required"]))
+
+        norm_out = callables["normalise_algitex_model_name"]("ollama/qwen3:4b")
+        self.assertIsInstance(norm_out, str)
+        self.assertGreaterEqual(len(norm_out), by_id["normalise_algitex_model_name"]["outputSchema"]["minLength"])
+
+        strip_out = callables["strip_algitex_code_fences"]("```python\nx = 1\n```")
+        self.assertIsInstance(strip_out, str)
+        self.assertEqual(by_id["strip_algitex_code_fences"]["outputSchema"], {"type": "string"})
+
+        san_out = callables["sanitize_algitex_constant_name"]("bad name", 7)
+        self.assertIsInstance(san_out, str)
+        self.assertGreaterEqual(len(san_out), by_id["sanitize_algitex_constant_name"]["outputSchema"]["minLength"])
+
+        val_out = callables["validate_algitex_python"]("x = 1")
+        self.assertIsInstance(val_out, bool)
+        self.assertEqual(by_id["validate_algitex_python"]["outputSchema"], {"type": "boolean"})
+
+        int_schema = by_id["extract_algitex_first_int"]["outputSchema"]
+        self.assertEqual(set(int_schema["type"]), {"integer", "null"})
+        self.assertIsInstance(callables["extract_algitex_first_int"]("line 42"), int)
+        self.assertIsNone(callables["extract_algitex_first_int"]("none"))
